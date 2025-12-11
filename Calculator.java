@@ -2,7 +2,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-public class Calculator extends JFrame implements ActionListener {
+public class Calculator extends JFrame implements ActionListener, KeyListener {
     // Components
     private JTextField display;
     private JPanel buttonPanel;
@@ -73,12 +73,70 @@ public class Calculator extends JFrame implements ActionListener {
         
         add(buttonPanel, BorderLayout.CENTER);
         
+        // Add key listener to the frame
+        addKeyListener(this);
+        setFocusable(true);
+        setFocusTraversalKeysEnabled(false);
+        
         setVisible(true);
     }
     
     public void actionPerformed(ActionEvent e) {
         String command = e.getActionCommand();
+        processInput(command);
+    }
+    
+    // Helper method to format results
+    private String formatResult(double value) {
+        if (value == (long) value) {
+            return String.valueOf((long) value);
+        } else {
+            // Limit to 4 decimal places
+            return String.format("%.4f", value).replaceAll("0*$", "").replaceAll("\\.$", "");
+        }
+    }
+    
+    // KeyListener methods for keyboard input
+    public void keyPressed(KeyEvent e) {
+        char key = e.getKeyChar();
+        int keyCode = e.getKeyCode();
         
+        // Handle number keys
+        if (Character.isDigit(key) || key == '.') {
+            processInput(String.valueOf(key));
+        }
+        // Handle operator keys
+        else if (key == '+' || key == '-' || key == '*' || key == '/') {
+            processInput(String.valueOf(key));
+        }
+        // Handle Enter/Return for equals
+        else if (keyCode == KeyEvent.VK_ENTER) {
+            processInput("=");
+        }
+        // Handle Escape for clear
+        else if (keyCode == KeyEvent.VK_ESCAPE) {
+            processInput("C");
+        }
+        // Handle Backspace
+        else if (keyCode == KeyEvent.VK_BACK_SPACE) {
+            processInput("<-");
+        }
+        // Handle 's' for square root
+        else if (key == 's' || key == 'S') {
+            processInput("sqrt");
+        }
+    }
+    
+    public void keyReleased(KeyEvent e) {
+        // Not used but required by KeyListener interface
+    }
+    
+    public void keyTyped(KeyEvent e) {
+        // Not used but required by KeyListener interface
+    }
+    
+    // Helper method to process input from both buttons and keyboard
+    private void processInput(String command) {
         try {
             // Number buttons and decimal point
             if (command.matches("[0-9.]")) {
@@ -163,16 +221,6 @@ public class Calculator extends JFrame implements ActionListener {
         } catch (NumberFormatException ex) {
             display.setText("Error");
             startNewNumber = true;
-        }
-    }
-    
-    // Helper method to format results
-    private String formatResult(double value) {
-        if (value == (long) value) {
-            return String.valueOf((long) value);
-        } else {
-            // Limit to 4 decimal places
-            return String.format("%.4f", value).replaceAll("0*$", "").replaceAll("\\.$", "");
         }
     }
     
